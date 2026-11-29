@@ -1,28 +1,27 @@
 class Dojo < Formula
   desc "Terminal dashboard for Claude Code and Codex accounts across your machines"
   homepage "https://github.com/scornz/dojo"
-  version "0.1.0"
   license "MIT"
 
   # .github/workflows/update.yml keeps the version and checksums on the latest stable release.
   on_macos do
     on_arm do
-      url "https://github.com/scornz/dojo/releases/download/v#{version}/dojo-darwin-arm64"
+      url "https://github.com/scornz/dojo/releases/download/v0.1.0/dojo-darwin-arm64"
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"
     end
     on_intel do
-      url "https://github.com/scornz/dojo/releases/download/v#{version}/dojo-darwin-x64"
+      url "https://github.com/scornz/dojo/releases/download/v0.1.0/dojo-darwin-x64"
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/scornz/dojo/releases/download/v#{version}/dojo-linux-arm64"
+      url "https://github.com/scornz/dojo/releases/download/v0.1.0/dojo-linux-arm64"
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"
     end
     on_intel do
-      url "https://github.com/scornz/dojo/releases/download/v#{version}/dojo-linux-x64"
+      url "https://github.com/scornz/dojo/releases/download/v0.1.0/dojo-linux-x64"
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"
     end
   end
