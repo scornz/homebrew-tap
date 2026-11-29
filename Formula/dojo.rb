@@ -29,6 +29,7 @@ class Dojo < Formula
 
   def install
     libexec.install Dir["dojo-*"].first => "dojo"
+    chmod 0755, libexec/"dojo"
     # On first run this copy installs dojo in ~/.local/bin, then hands off to that self-updating copy.
     (bin/"dojo").write_env_script libexec/"dojo", DOJO_BOOTSTRAP: "1"
   end
