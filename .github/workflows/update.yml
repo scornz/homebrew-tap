@@ -1,0 +1,47 @@
+name: Update formula
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-formula
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the formula at the latest stable scornz/dojo release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if ! tag=$(gh release view --repo scornz/dojo --json tagName --jq .tagName); then
+            echo 'scornz/dojo has no stable release yet.'
+            exit 0
+          fi
+          gh release download "$tag" --repo scornz/dojo --pattern manifest.json --dir "$RUNNER_TEMP"
+          manifest="$RUNNER_TEMP/manifest.json"
+          version=$(jq -r .version "$manifest")
+          test "v$version" = "$tag"
+          test "$(jq -r .stage "$manifest")" = stable
+          sed -i -E "s/^  version \"[^\"]+\"/  version \"$version\"/" Formula/dojo.rb
+          for target in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            sha=$(jq -r --arg target "$target" '.assets[$target].sha256' "$manifest")
+            echo "$sha" | grep -Eqx '[0-9a-f]{64}'
+            # The checksum line follows the url line for each target.
+            sed -i -E "/\/dojo-$target\"$/{n;s/sha256 \"[0-9a-f]+\"/sha256 \"$sha\"/}" Formula/dojo.rb
+          done
+          if git diff --quiet; then
+            echo "Formula/dojo.rb already uses dojo $version."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "dojo $version"
+          git push
