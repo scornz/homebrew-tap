@@ -1,0 +1,38 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@2026.11.14.1
+      - run: brew test-bot --only-tap-syntax
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      DOJO_NO_UPDATE: '1'
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@2026.11.14.1
+      - name: Install and test dojo
+        run: |
+          if grep -q 'sha256 "0\{64\}"' Formula/dojo.rb; then echo '::notice::Skipped until dojo has a release.'; exit 0; fi
+          brew install scornz/tap/dojo
+          brew test dojo

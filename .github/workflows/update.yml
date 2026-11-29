@@ -13,10 +13,11 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - name: Point the formula at the latest stable scornz/dojo release
+        id: formula
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -30,7 +31,7 @@ jobs:
           version=$(jq -r .version "$manifest")
           test "v$version" = "$tag"
           test "$(jq -r .stage "$manifest")" = stable
-          sed -i -E "s/^  version \"[^\"]+\"/  version \"$version\"/" Formula/dojo.rb
+          sed -i -E "s|/download/v[^/]+/dojo-|/download/v$version/dojo-|" Formula/dojo.rb
           for target in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
             sha=$(jq -r --arg target "$target" '.assets[$target].sha256' "$manifest")
             echo "$sha" | grep -Eqx '[0-9a-f]{64}'
@@ -41,7 +42,25 @@ jobs:
             echo "Formula/dojo.rb already uses dojo $version."
             exit 0
           fi
+          cp Formula/dojo.rb "$RUNNER_TEMP/dojo.rb"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Setting up Homebrew replaces the checkout with the tap, so the updated formula is copied back.
+      - if: steps.formula.outputs.version
+        uses: Homebrew/actions/setup-homebrew@2026.11.14.1
+        with:
+          token: ${{ github.token }}
+      - name: Check the updated formula, then push it
+        if: steps.formula.outputs.version
+        env:
+          DOJO_NO_UPDATE: '1'
+          VERSION: ${{ steps.formula.outputs.version }}
+        run: |
+          set -eu
+          cp "$RUNNER_TEMP/dojo.rb" Formula/dojo.rb
+          brew style scornz/tap
+          brew install scornz/tap/dojo
+          brew test dojo
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -am "dojo $version"
-          git push
+          git commit -am "dojo $VERSION"
+          git push origin HEAD:main
