@@ -1,4 +1,4 @@
-name: Update formula
+name: update
 on:
   schedule:
     - cron: '23 * * * *'
