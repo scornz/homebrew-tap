@@ -6,23 +6,23 @@ class Dojo < Formula
   # .github/workflows/update.yml keeps the version and checksums on the latest stable release.
   on_macos do
     on_arm do
-      url "https://github.com/scornz/dojo/releases/download/v0.2.0/dojo-darwin-arm64"
-      sha256 "926da0db66e840c2cacb49aebe8929b9042a5dc4c98d7f9d84592912cfdee965"
+      url "https://github.com/scornz/dojo/releases/download/v0.2.1/dojo-darwin-arm64"
+      sha256 "d8fc5f3949f701147f0069a92cce1e08c7ea1a8ccb7a3292ed41b7a34fcac2f9"
     end
     on_intel do
-      url "https://github.com/scornz/dojo/releases/download/v0.2.0/dojo-darwin-x64"
-      sha256 "6a9daf53285c8d1a75298e7fec3daa10cb129fc0a3bb458268cb1d447dfa2605"
+      url "https://github.com/scornz/dojo/releases/download/v0.2.1/dojo-darwin-x64"
+      sha256 "99d867fdea09fe69592e8335bf932b8e3b3f15ebe444d7cdbd69ffdf53e71810"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/scornz/dojo/releases/download/v0.2.0/dojo-linux-arm64"
-      sha256 "d868b93fa11d4778d5c6cae0ad2f5a93dbbeec078698ddd1d3ecb92b264ef277"
+      url "https://github.com/scornz/dojo/releases/download/v0.2.1/dojo-linux-arm64"
+      sha256 "6740c4d66be68f614590e4a944eeee4dc4cf1e6853d041d79bb0df8f512e4b2e"
     end
     on_intel do
-      url "https://github.com/scornz/dojo/releases/download/v0.2.0/dojo-linux-x64"
-      sha256 "94e6bb53e4eae5597ef0360ef426cd02f93e17701cc241afdd46f61f33d62dc4"
+      url "https://github.com/scornz/dojo/releases/download/v0.2.1/dojo-linux-x64"
+      sha256 "cfa75d2cf009fbb0cc0674ceb63657a07b25cf659287fa9b00ff35dd0f1b7f0a"
     end
   end
 
